@@ -18,6 +18,7 @@ library(readr)
 library(data.table)
 library(patchwork)
 library(ggh4x)
+library(stringr)
 
 ####PART X - Import Data#####
 
@@ -421,17 +422,51 @@ alasca_time_session_pred_pc2_plot <- alasca_time_session_pred_top20_pc2 %>%
 
 ####PART X - Named Metabolites Only####
 
-# #Import - Imputed data frame
-# named_metabs_long <- readr::read_csv("Data/SPP_S1 - NamedMetabs_long.csv")
+#Import - Imputed data frame
+named_metabs_long <- readr::read_csv("Data/SPP_S1 - NamedMetabs_long.csv")
+
+####PART X - Clean Data####
+
+# #Remove common stereochemistry prefixes and compare
+# named_metabs_long <- named_metabs_long %>% 
+#   mutate(cleaned_metabolite = metabolite %>% 
+#            str_to_lower() %>% 
+#            str_remove("^l[_-]") %>%
+#            str_remove("^d[_-]"))
 # 
-# ####PART X - Clean Data####
+# #Create summary of metabolites to check for similar features 
+# metab_summary <- named_metabs_long %>% 
+#   distinct(metabolite, cleaned_metabolite, molecular_formula, m_z_meas, qc_rsd_percent) %>% 
+#   arrange(cleaned_metabolite)
+# 
+# #Redundant metabolites to remove
+# remove_metabs <- c("1_2_3_propanetricarboxylic_acid_2_3_nph_carbonyl_carboxy_phospho", 
+#                    "cis_aconitic_acid_3_3_nph_carbonyl_carboxy_phospho", 
+#                    "citraconic_acid_2_3_nph_carbonyl_carboxy_phospho", 
+#                    "d_gluconic_acid_1_3_nph_carbonyl_carboxy_phospho", 
+#                    "glycocholic_acid_1_3_nph_carbonyl_carboxy_phospho", 
+#                    "histidine", 
+#                    "indolelactic_acid_1_3_nph_carbonyl_carboxy_phospho", 
+#                    "n_acetylneuraminic_acid", 
+#                    "pantothenic_acid", 
+#                    "phenylalanine", 
+#                    "phenylalanine_1_3_nph_carbonyl_carboxy_phospho", 
+#                    "quinic_acid_1_3_nph_carbonyl_carboxy_phospho", 
+#                    "succinic_acid_1_3_nph_carbonyl_carboxy_phospho", 
+#                    "succinic_acid_2_3_nph_carbonyl_carboxy_phospho", 
+#                    "l_tryptophan")
+# 
+# #Remove duplicate/similar named metabolites by keeping one with the lowest QC RSD
+# named_metabs_long_filtered <- named_metabs_long %>% 
+#   filter(!metabolite %in% remove_metabs)
+# 
 # 
 # #Rename week to session and filter out PQCs
-# named_metabs_long_1 <- named_metabs_long %>%
+# named_metabs_long_1 <- named_metabs_long_filtered %>%
 #   dplyr::filter(sample=="sample") %>%
 #   dplyr::relocate(metabolite, .before = value) %>%
 #   dplyr::select(-c(unique_id:sample)) %>%
-#   dplyr::select(-c(idx:idx_mode)) %>%
+#   dplyr::select(-c(idx:idx_mode, cleaned_metabolite)) %>%
 #   dplyr::rename(session=week)%>%
 #   dplyr::rename(variable=metabolite)
 # 
@@ -446,10 +481,12 @@ alasca_time_session_pred_pc2_plot <- alasca_time_session_pred_top20_pc2 %>%
 # 
 # #####PART X - ALASCA Model - Time*Session - All, no filtering#####
 # long_named_data_asca <- data.table::setDT(named_metabs_long_1)
+# 
+# write_csv(long_named_data_asca, "Data/SPP_S1 - long_named_filtered_data_asca.csv")
 
 
 #Read in named data
-long_named_data_asca <- readr::read_csv("Data/SPP_S1 - long_named_data_asca.csv")
+long_named_data_asca <- readr::read_csv("Data/SPP_S1 - long_named_filtered_data_asca.csv")
 
 #ASCA Model
 alasca_named_time_session <- ALASCA(formula = value ~ sample_time*session + (1|subject_id),
