@@ -486,7 +486,7 @@ named_metabs_long <- readr::read_csv("Data/SPP_S1 - NamedMetabs_long.csv")
 
 
 #Read in named data
-long_named_data_asca <- readr::read_csv("Data/SPP_S1 - long_named_filtered_data_asca.csv")
+long_named_data_asca <- readr::read_csv("Data/SPP_S1 - long_named_data_asca.csv")
 
 #ASCA Model
 alasca_named_time_session <- ALASCA(formula = value ~ sample_time*session + (1|subject_id),
@@ -958,6 +958,244 @@ ggsave("Images/ASCA_named_PC2_top10.png", alasca_time_session_named_pred_pc2_plo
 #   adjust_legend_title("Session") |>
 #   adjust_x_axis_title("Sample Time") |>
 #   adjust_y_axis_title("Score")
+
+
+####PART X - Filtered Named Metabolites Only####
+
+#Read in named filtered data
+long_named_filtered_data_asca <- readr::read_csv("Data/SPP_S1 - long_named_filtered_data_asca.csv")
+
+#ASCA Model
+alasca_named_filtered_time_session <- ALASCA(formula = value ~ sample_time*session + (1|subject_id),
+                                             df = long_named_filtered_data_asca,
+                                             participant_column="subject_id",
+                                             scale_function = "sdt1",
+                                             reduce_dimensions.limit=TRUE,
+                                             n_validation_runs=1000,
+                                             max_PC=5,
+                                             validate = TRUE,
+                                             use_Rfast= TRUE,
+                                             save=TRUE,
+                                             filename = "SPP_S1_sampleTime_session_Named_filtered")
+
+### LOADINGS ###
+
+# Import ASCA Results - Loadings
+alasca_time_session_named_filtered_loadings <-
+  read_csv("ALASCA/sampleTime_session_Named_Filtered/loadings_effect_1.csv")
+
+# Rename "covars" column
+alasca_time_session_named_filtered_loadings <- alasca_time_session_named_filtered_loadings %>%
+  dplyr::rename(metabolite = covars)
+
+## PC1 ##
+
+# Filter for PC1
+alasca_time_session_named_filtered_loadings_pc1 <- alasca_time_session_named_filtered_loadings %>% 
+  filter(PC == "1")
+# Order data
+alasca_time_session_named_filtered_loadings_pc1 <- 
+  alasca_time_session_named_filtered_loadings_pc1[order(-alasca_time_session_named_filtered_loadings_pc1$loading), ]
+# Top 10 variables (5 positive, 5 negatives)
+alasca_time_session_named_filtered_loadings_pc1_top20 <- 
+  alasca_time_session_named_filtered_loadings_pc1[c(1:10,225:234), ]
+# Order from negative to positive
+alasca_time_session_named_filtered_loadings_pc1_top20 <- 
+  alasca_time_session_named_filtered_loadings_pc1_top20[order(alasca_time_session_named_filtered_loadings_pc1_top20$loading), ]
+# Order of the names 
+alasca_time_session_named_filtered_loadings_pc1_order <- 
+  alasca_time_session_named_filtered_loadings_pc1_top20$metabolite
+
+# New names 
+new_names_filtered_pc1 <- c("hydroxypropionic acid",
+                            "lactic acid",
+                            "5-aminolevulinic acid",
+                            "galactose",
+                            "erythrose",
+                            "glucosamine-6-sulfate",
+                            "methionine",
+                            "dUMP (deoxyuridine monophosphate)",
+                            "pyruvic acid",
+                            "2-methyl-3-ketovaleric acid",
+                            "decanoylcarnitine (C10:0)",
+                            "tetradecenoylcarnitine (C14:1)",
+                            "lauroylcarnitine (C12:0)",
+                            "decenoylcarnitine (C10:1)",
+                            "hexanoylcarnitine (C6:0)",
+                            "hydroxydecanoylcarnitine (C10:0-OH)",
+                            "octanoylcarnitine (C8:0)",
+                            "9-OAHSA",
+                            "3-hydroxyisobutyric acid",
+                            "tetradecadienoylcarnitine (C14:2)")
+
+# Named vector: old name -> new name
+label_map_filtered_pc1 <- setNames(new_names_filtered_pc1, alasca_time_session_named_filtered_loadings_pc1_order)
+
+# Plot - loadings
+alasca_time_session_named_filtered_loadings_pc1_plot <- 
+  ggplot(alasca_time_session_named_filtered_loadings_pc1_top20, 
+         aes(x = loading, y = factor(metabolite, levels = alasca_time_session_named_filtered_loadings_pc1_order))) + 
+  geom_point(size = 2.5) + 
+  geom_errorbar(aes(xmin = low, xmax = high), width = .1) + 
+  scale_x_continuous(limits = c(-0.14, 0.35), breaks = seq(-0.14, 0.35, by = 0.07)) + 
+  scale_y_discrete(labels = label_map_filtered_pc1) +
+  labs(x = "Loading PC1 (65.2%)", y = "Metabolite") + 
+  geom_vline(xintercept = 0.00, linetype = "dotted") + 
+  theme(axis.line = element_line(colour = "black"), 
+        panel.background = element_blank(), 
+        axis.text.x = element_text(size = 16), 
+        axis.text.y = element_text(size = 16), 
+        axis.title = element_text(size = 18, face = "bold"), 
+        axis.title.x = element_text(margin = ggplot2::margin(t = 10)), 
+        axis.title.y = element_text(margin = ggplot2::margin(r = 10)))
+
+## PC2 ##
+
+# Filter for PC2
+alasca_time_session_named_filtered_loadings_pc2 <- alasca_time_session_named_filtered_loadings %>% 
+  filter(PC == "2")
+# Order data
+alasca_time_session_named_filtered_loadings_pc2 <- 
+  alasca_time_session_named_filtered_loadings_pc2[order(-alasca_time_session_named_filtered_loadings_pc2$loading), ]
+# Top 10 variables (5 positive, 5 negatives)
+alasca_time_session_named_filtered_loadings_pc2_top20 <- 
+  alasca_time_session_named_filtered_loadings_pc2[c(1:10,225:234), ]
+# Order from negative to positive
+alasca_time_session_named_filtered_loadings_pc2_top20 <- 
+  alasca_time_session_named_filtered_loadings_pc2_top20[order(alasca_time_session_named_filtered_loadings_pc2_top20$loading), ]
+# Order of the names 
+alasca_time_session_named_filtered_loadings_pc2_order <- 
+  alasca_time_session_named_filtered_loadings_pc2_top20$metabolite
+
+# New names 
+new_names_filtered_pc2 <- c("caffeine",
+                            "3-methylhistidine",
+                            "9-HPODE",
+                            "glu-leu",
+                            "tryptophan",
+                            "ectoine",
+                            "3-methylhistamine",
+                            "phosphatidylethanolamine (PE 18:1/0:0)",
+                            "indoline", 
+                            "tyrosine",
+                            "gluconic acid",
+                            "deoxycholic acid",
+                            "malic acid",
+                            "pyruvic acid",
+                            "erythrose",
+                            "5-aminolevulinic acid",
+                            "glucosamine-6-sulfate",
+                            "lactic acid",
+                            "dUMP (deoxyuridine monophosphate)",
+                            "hydroxypropionic acid")
+
+# Named vector: old name -> new name
+label_map_filtered_pc2 <- setNames(new_names_filtered_pc2, alasca_time_session_named_filtered_loadings_pc2_order)
+
+# Plot - loadings
+alasca_time_session_named_filtered_loadings_pc2_plot <- 
+  ggplot(alasca_time_session_named_filtered_loadings_pc2_top20, 
+         aes(x = loading, y = factor(metabolite, levels = alasca_time_session_named_filtered_loadings_pc2_order))) + 
+  geom_point(size = 2.5) + 
+  geom_errorbar(aes(xmin = low, xmax = high), width = .1) + 
+  scale_x_continuous(limits = c(-0.32, 0.32), breaks = seq(-0.32, 0.32, by = 0.08), 
+                     labels = scales::label_number(accuracy = 0.01)) + 
+  scale_y_discrete(labels = label_map_filtered_pc2) +
+  labs(x = "Loading PC2 (18.8%)", y = "Metabolite") + 
+  geom_vline(xintercept = 0.00, linetype = "dotted") + 
+  theme(axis.line = element_line(colour = "black"), 
+        panel.background = element_blank(), 
+        axis.text.x = element_text(size = 16), 
+        axis.text.y = element_text(size = 16), 
+        axis.title = element_text(size = 18, face = "bold"), 
+        axis.title.x = element_text(margin = ggplot2::margin(t = 10)), 
+        axis.title.y = element_text(margin = ggplot2::margin(r = 10)))
+
+### SCORES ###
+
+# Import ASCA Result - scores
+alasca_time_session_named_filtered_scores <-
+  read_csv("ALASCA/sampleTime_session_Named_Filtered/scores_effect_1.csv")
+
+# Set dodge width
+dodge <- position_dodge(width = 0.3)
+
+## PC1 ##
+alasca_time_session_named_filtered_scores_pc1 <- alasca_time_session_named_filtered_scores %>% 
+  filter(PC == "1") %>% 
+  mutate(sample_time = factor(sample_time, levels = c("Pre", "Post", "8 h post", "22 h post")), 
+         session = case_when(
+           session == "Control" ~ "CON", 
+           session == "Session 1" ~ "SWIM1", 
+           session == "Session 2" ~ "SWIM2", 
+           TRUE ~ session
+         ))
+
+# Plot - scores
+alasca_time_session_named_filtered_scores_pc1_plot <- 
+  ggplot(alasca_time_session_named_filtered_scores_pc1, 
+         aes(x = sample_time, y = score, group = session, colour = session, 
+             shape = session, linetype = session)) + 
+  geom_point(position = dodge, size = 3) + geom_line(position = dodge, size = 0.8) + 
+  geom_errorbar(aes(ymin = low, ymax = high), width = 0, position = dodge, linewidth = 0.8) +
+  # geom_ribbon(aes(ymax = high, ymin = low, fill = session), alpha = 0.2, colour = NA, position = dodge, inherit.aes = T) +
+  labs(x = "Sample Time", y = "Score PC1 (65.2%)") + 
+  scale_colour_manual(name = "Session", values = c("CON" = "#E69F00", "SWIM1" = "#56B4E9", "SWIM2" = "black")) +
+  scale_shape_manual(name = "Session", values = c(16, 17, 18)) +
+  scale_linetype_manual(name = "Session", values = c("CON" = "solid", "SWIM1" = "dashed", "SWIM2" = "dotdash")) +
+  theme(panel.background = element_blank(), 
+        axis.line = element_line(), 
+        axis.text = element_text(size = 16), 
+        axis.title.x = element_text(size = 18, face = "bold", margin = margin(t = 10)), 
+        axis.title.y = element_text(size = 18, face = "bold", margin = margin(r = 10)), 
+        legend.position = "bottom", 
+        legend.title = element_text(size = 16, face = "bold"), 
+        legend.text = element_text(size = 16))
+
+## PC2 ##
+alasca_time_session_named_filtered_scores_pc2 <- alasca_time_session_named_filtered_scores %>% 
+  filter(PC == "2") %>% 
+  mutate(sample_time = factor(sample_time, levels = c("Pre", "Post", "8 h post", "22 h post")), 
+         session = case_when(
+           session == "Control" ~ "CON", 
+           session == "Session 1" ~ "SWIM1", 
+           session == "Session 2" ~ "SWIM2", 
+           TRUE ~ session
+         ))
+
+# Plot - scores
+alasca_time_session_named_filtered_scores_pc2_plot <- 
+  ggplot(alasca_time_session_named_filtered_scores_pc2, 
+         aes(x = sample_time, y = score, group = session, colour = session, 
+             shape = session, linetype = session)) + 
+  geom_point(position = dodge, size = 3) + geom_line(position = dodge, size = 0.8) + 
+  geom_errorbar(aes(ymin = low, ymax = high), width = 0, position = dodge, linewidth = 0.8) +
+  # geom_ribbon(aes(ymax = high, ymin = low, fill = session), alpha = 0.2, colour = NA, position = dodge, inherit.aes = T) +
+  labs(x = "Sample Time", y = "Score PC2 (18.8%)") + 
+  scale_colour_manual(name = "Session", values = c("CON" = "#E69F00", "SWIM1" = "#56B4E9", "SWIM2" = "black")) +
+  scale_shape_manual(name = "Session", values = c(16, 17, 18)) +
+  scale_linetype_manual(name = "Session", values = c("CON" = "solid", "SWIM1" = "dashed", "SWIM2" = "dotdash")) +
+  theme(panel.background = element_blank(), 
+        axis.line = element_line(), 
+        axis.text = element_text(size = 16), 
+        axis.title.x = element_text(size = 18, face = "bold", margin = margin(t = 10)), 
+        axis.title.y = element_text(size = 18, face = "bold", margin = margin(r = 10)), 
+        legend.position = "bottom", 
+        legend.title = element_text(size = 16, face = "bold"), 
+        legend.text = element_text(size = 16))
+
+
+### COMBINE LOADINGS & SCORES PLOTS ###
+
+# PC1
+alasca_time_session_named_filtered_pc1_combined_plot <- (alasca_time_session_named_filtered_scores_pc1_plot + alasca_time_session_named_filtered_loadings_pc1_plot) + 
+  plot_annotation(tag_levels = 'A') & theme(plot.tag = element_text(size = 24, face = "bold"))
+ggsave("Images/ASCA_named_filtered_PC1.png", alasca_time_session_named_filtered_pc1_combined_plot, width = 18, height = 8, dpi = 600, bg = "white")
+
+# PC2
+alasca_time_session_named_filtered_pc2_combined_plot <- (alasca_time_session_named_filtered_scores_pc2_plot + alasca_time_session_named_filtered_loadings_pc2_plot) + 
+  plot_annotation(tag_levels = 'A') & theme(plot.tag = element_text(size = 24, face = "bold"))
+ggsave("Images/ASCA_named_filtered_PC2.png", alasca_time_session_named_filtered_pc2_combined_plot, width = 18, height = 8, dpi = 600, bg = "white")
 
 
 
