@@ -440,20 +440,20 @@ named_metabs_long <- readr::read_csv("Data/SPP_S1 - NamedMetabs_long.csv")
 #   arrange(cleaned_metabolite)
 # 
 # #Redundant metabolites to remove
-# remove_metabs <- c("1_2_3_propanetricarboxylic_acid_2_3_nph_carbonyl_carboxy_phospho", 
-#                    "cis_aconitic_acid_3_3_nph_carbonyl_carboxy_phospho", 
-#                    "citraconic_acid_2_3_nph_carbonyl_carboxy_phospho", 
-#                    "d_gluconic_acid_1_3_nph_carbonyl_carboxy_phospho", 
-#                    "glycocholic_acid_1_3_nph_carbonyl_carboxy_phospho", 
-#                    "histidine", 
-#                    "indolelactic_acid_1_3_nph_carbonyl_carboxy_phospho", 
-#                    "n_acetylneuraminic_acid", 
-#                    "pantothenic_acid", 
-#                    "phenylalanine", 
-#                    "phenylalanine_1_3_nph_carbonyl_carboxy_phospho", 
-#                    "quinic_acid_1_3_nph_carbonyl_carboxy_phospho", 
-#                    "succinic_acid_1_3_nph_carbonyl_carboxy_phospho", 
-#                    "succinic_acid_2_3_nph_carbonyl_carboxy_phospho", 
+# remove_metabs <- c("1_2_3_propanetricarboxylic_acid_2_3_nph_carbonyl_carboxy_phospho",
+#                    "cis_aconitic_acid_3_3_nph_carbonyl_carboxy_phospho",
+#                    "citraconic_acid_2_3_nph_carbonyl_carboxy_phospho",
+#                    "d_gluconic_acid_1_3_nph_carbonyl_carboxy_phospho",
+#                    "glycocholic_acid_1_3_nph_carbonyl_carboxy_phospho",
+#                    "histidine",
+#                    "indolelactic_acid_1_3_nph_carbonyl_carboxy_phospho",
+#                    "n_acetylneuraminic_acid",
+#                    "pantothenic_acid",
+#                    "phenylalanine",
+#                    "phenylalanine_1_3_nph_carbonyl_carboxy_phospho",
+#                    "quinic_acid_1_3_nph_carbonyl_carboxy_phospho",
+#                    "succinic_acid_1_3_nph_carbonyl_carboxy_phospho",
+#                    "succinic_acid_2_3_nph_carbonyl_carboxy_phospho",
 #                    "l_tryptophan")
 # 
 # #Remove duplicate/similar named metabolites by keeping one with the lowest QC RSD
